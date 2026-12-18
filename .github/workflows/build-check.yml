@@ -19,7 +19,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version-file: ".nvmrc"
           cache: "npm"
 
       - name: Install dependencies
@@ -38,6 +38,9 @@ jobs:
 
       - name: Run TypeScript check
         run: npx tsc --noEmit
+
+      - name: Run incremental TypeScript strict check
+        run: npm run typecheck:strict
 
       - name: Test GraphQL gateway and cursor pagination
         run: >-
@@ -60,11 +63,9 @@ jobs:
           src/infrastructure/retry-scheduler/retry-scheduler.correlation.spec.ts
           src/infrastructure/webhooks/services/webhook-delivery.correlation.spec.ts
 
-      # Runs the full suite and prints the coverage summary against the
-      # coverageThreshold floors in jest.config.js. Report-only for now: some
-      # suites already fail on main, so this step does not fail the build.
-      - name: Test coverage summary
-        continue-on-error: true
+      # Runs the full test suite and enforces the coverageThreshold floors in
+      # jest.config.js (blocking; issue #660).
+      - name: Run full test suite with coverage
         run: npm run test:cov -- --coverageReporters=text-summary
 
       - name: Build project
@@ -81,7 +82,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version-file: ".nvmrc"
           cache: "npm"
 
       - name: Install dependencies
@@ -112,6 +113,11 @@ jobs:
           npx eslint -- "${FILES[@]}" || STATUS=1
           npx prettier --check -- "${FILES[@]}" || STATUS=1
           exit "$STATUS"
+
+      # Tracks @typescript-eslint/no-explicit-any and @typescript-eslint/no-unused-vars
+      # warning counts against the ratchet ceilings (issue #662).
+      - name: Track ESLint warning ratchet
+        run: npm run lint:warnings
 
       # Full-repository ESLint and Prettier checks. Report-only for now while
       # the pre-existing backlog on main is burned down; remove
@@ -144,7 +150,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version-file: ".nvmrc"
           cache: "npm"
 
       - name: Install dependencies
@@ -178,7 +184,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version-file: ".nvmrc"
           cache: "npm"
 
       - name: Install dependencies
